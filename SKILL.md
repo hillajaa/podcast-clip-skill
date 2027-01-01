@@ -1,101 +1,155 @@
 ---
 name: podcast-clip-editing-style
-description: Merancang dan mengeksekusi otomatis klip pendek bergaya podcast talking-head (1920x1080, 30fps) dengan motion graphics kode murni yang smooth, teks satu kata demi satu kata, rotoscoping teks di belakang subjek, foto asli pilihan pengguna (CapCut/Pinterest) sebagai panel hidup, B-roll 3D/vektor, dan pacing cepat tanpa generate gambar AI. Gunakan saat pengguna melampirkan SKILL.md ini bersama video mentah, meminta editing klip pendek otomatis, blueprint gaya visual video edukasi/bisnis, atau render aset animasi bergaya podcast modern.
+description: Merancang dan mengeksekusi otomatis klip podcast talking-head (1920x1080, 30fps) sampai final_output.mp4 dengan motion graphics kode murni (3D Glassmorphism + Light Sweep, SVG Chart, Beat-Synced Counter, Split/PiP pembicara), teks satu kata demi satu kata (faster-whisper), rotoscoping mediapipe + fallback lower-third, dan seluruh foto asli pengguna + gerak Ken Burns dengan 0% generate gambar AI. Gunakan setiap kali pengguna melampirkan SKILL.md ini bersama video mentah, menulis "Eksekusi SKILL.md", meminta editing klip edukasi/bisnis otomatis, blueprint visual podcast modern, atau render motion graphics berbasis kode.
 ---
-# Podcast Clip Editing Style
+# Podcast Clip Editing Style (v2 — Motion & Guardrails Upgraded)
 
-Skill ini mengubah materi podcast *talking-head* menjadi klip pendek yang dinamis, berdimensi, dan rapi secara visual dengan memadukan A-roll gelap berkontras tinggi, *rotoscoping* tipografi di belakang subjek, foto asli pilihan pengguna (tanpa gambar AI), serta B-roll grafis kode murni yang sinkron dengan ritme bicara.
+Skill ini mengubah video podcast *talking-head* menjadi klip pendek sinematik berkontras tinggi dengan memadukan A-roll gelap, *rotoscoping* tipografi di belakang subjek, seluruh foto asli pilihan pengguna, B-roll kode murni berpola grid gelap, serta *sound design* berlapis yang terkunci pada *beat* bicara.
 
-## Perintah Eksekusi Otomatis & Anti-Label AI (Wajib)
+## 1. Perintah Eksekusi Otomatis & Guardrails Anti-Halusinasi
 
-- **Eksekusi Otomatis Penuh:** Begitu skill ini dipanggil bersama video mentah (meski pengguna hanya menulis `"Eksekusi SKILL.md"`), dilarang berhenti di tahap rencana/skrip. Wajib langsung tulis kode, jalankan pipeline di environment/sandbox, dan hasilkan `final_output.mp4`.
-- **0% Generate Gambar AI:** Dilarang memanggil `image_gen` atau model pembuat gambar untuk B-roll, karakter, atau latar. Watermark *SynthID/C2PA* memicu label *"Berisi media yang dihasilkan AI"* di TikTok.
-- **Foto Asli User = Wajib Hidup:** Jika pengguna melampirkan foto asli (CapCut/Pinterest/galeri), **wajib pakai semua foto tersebut** dalam panel/kartu UI berbingkai gelap (sudut melengkung `16px`, border tipis `1px solid rgba(255,255,255,0.15)`) yang masuk bergantian (*staggered slide/pop*) dan diberi gerak *Ken Burns* zoom/pan pelan di dalam bingkai — **jangan** tampilkan sebagai foto diam polos.
-- **Minimal 2–3 Motion Graphics Kode Murni:** Selalu sertakan minimal 2–3 segmen B-roll buatan kode murni (HTML5 Canvas / Headless Chromium / Remotion / SVG / CSS 3D).
-- **Uang & Angka Pakai Kode Murni:** Jangan menempel foto pecahan uang Rupiah asli — gunakan grafik angka (`Rp...`), ikon vektor abstrak, atau kartu data kode murni.
+- **Eksekusi Otomatis Penuh:** Saat skill ini dipanggil bersama video mentah (meski pengguna hanya menulis `"Eksekusi SKILL.md"`), dilarang berhenti pada rencana, *storyboard*, atau kode saja. Wajib jalankan seluruh pipeline di sandbox sampai file `final_output.mp4` selesai dan terverifikasi.
+- **0% Generate Gambar AI (Anti-Label TikTok):** Dilarang keras memanggil `image_gen` atau model pembuat gambar apa pun untuk B-roll, karakter, atau latar. Watermark *SynthID/C2PA* memicu label *"Berisi media yang dihasilkan AI"* di TikTok.
+- **Foto Asli User = Wajib Semua & Hidup:** Seluruh foto asli lampiran pengguna (CapCut/Pinterest/galeri) wajib tampil dalam panel/kartu UI gelap (`border-radius: 16px`, `border: 1px solid rgba(255,255,255,0.15)`) yang masuk bergantian (*staggered slide/pop*) dan diberi gerak *Ken Burns* aktif — dilarang menampilkan foto diam polos atau melewatkan satu foto pun.
+- **Uang & Angka = Kode Murni:** Jangan menempel foto pecahan uang Rupiah asli. Visualisasikan angka finansial (`Rp...`, persen, pertumbuhan) memakai kartu data kode murni, SVG chart, atau *beat-synced counter*.
+- **Single-Source Theme & Anti-Hallucination Timing:** Definisikan seluruh warna, font, preset *spring*, dan kurva *easing* pada satu objek tema (`theme.ts` atau `:root` CSS) — dilarang menulis nilai acak berulang di komponen. Seluruh timestamp kata, durasi grafik, dan SFX wajib dihitung dari `words.json` dan `fps`, bukan angka tebakan.
+- **Minimal 2–3 Segmen B-Roll Kode Murni:** Sertakan minimal 2–3 segmen B-roll buatan kode murni (Playwright / Puppeteer / Remotion / SVG / CSS 3D) dengan perubahan visual baru setiap 2–4 detik (60–120 frame pada `30fps`).
+- **Arketipe Visual Konsisten:** Pilih **satu** arketipe dominan per klip agar gaya tidak bertabrakan:
+  - *Kolase Motion Graphic:* argumen cepat, daftar poin, dan kontras data (kartu UI gelap, foto asli beranimasi, *paper grain*).
+  - *Visual 3D Sinematik / CSS 3D:* metafora tunggal dan *storytelling* emosional (`perspective`, `rotateX/Y`, bayangan dalam).
+  - *Explainer Vektor & B-Roll Data:* penjelasan analogi/statistik/multi-cam (*flat-vector*, SVG chart, Split/PiP).
 
-## Pipeline Teknis Wajib (Anti-Improvisasi)
+## 2. Pipeline Teknis Berurutan (Anti-Improvisasi)
 
-Gunakan jalur eksekusi berurutan ini agar hasil render tidak patah-patah atau meleset dari suara:
+Jalankan tahapan berikut secara berurutan tanpa melewati langkah verifikasi:
 
-1. **Ekstraksi Timestamp Per Kata (`words.json`):**
-   - Ekstrak audio ke `.wav` 16kHz mono menggunakan `ffmpeg`.
-   - Wajib gunakan `faster-whisper` (atau `whisper` dengan parameter `word_timestamps=True`) untuk menghasilkan JSON berisi `word`, `start`, dan `end` presisi milidetik.
-2. **Rotoscoping & Fallback Otomatis:**
-   - Gunakan Python `mediapipe` (`SelfieSegmentation`) dan haluskan tepi alpha mask dengan `cv2.GaussianBlur((15, 15), 0)` agar potongan rambut tidak berkedip.
-   - **Aturan Fallback:** Jika deteksi subjek tidak stabil, pencahayaan terlalu gelap, atau tepi rambut terlihat bergerigi parah, otomatis nonaktifkan *layer* teks di belakang kepala dan pindahkan teks ke area depan bawah (*lower-third* dengan *drop-shadow* tebal) agar visual tetap bersih.
-3. **Engine Render Grafis (30fps Stabil):**
-   - Render seluruh kartu UI, *Ken Burns*, tipografi kinetik, dan B-roll menggunakan **Headless Browser (Playwright/Puppeteer) frame-by-frame** pada kanvas `1920x1080` (`30fps` pasti) sebelum digabung dengan FFmpeg, agar animasi CSS mulus tanpa *frame drop*.
-4. **Template Gerak & Easing Baku (Wajib Pakai):**
-   - **Kurva Easing Sigap (Anti-Delay):** Gunakan `cubic-bezier(0.22, 1, 0.36, 1)` dengan durasi masuk `0.25s – 0.45s`.
-   - **Rumus Ken Burns Foto Asli:** Animasikan gambar di dalam bingkai dari `transform: scale(1.0) translate(0px, 0px)` menuju `transform: scale(1.12) translate(-16px, -10px)` secara linear selama kartu tampil.
+1. **Preflight & Probe Media:**
+   - Periksa ketersediaan `ffmpeg`, `faster-whisper`, `mediapipe`, `cv2`, dan *headless browser* (Playwright/Chromium/Remotion).
+   - Cek durasi, resolusi, dan *frame rate* video sumber dengan `ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json input.mp4`.
+2. **Ekstraksi Audio & Timestamp Per Kata (`words.json`):**
+   - Ekstrak audio ke `.wav` 16kHz mono:
+     `ffmpeg -y -i input.mp4 -ac 1 -ar 16000 audio.wav`
+   - Wajib gunakan `faster-whisper` (atau `whisper` dengan `word_timestamps=True`) untuk menghasilkan `words.json` berisi array `{ "word": string, "start": float, "end": float }` presisi milidetik.
+3. **Rotoscoping Subjek & Fallback Otomatis:**
+   - Jalankan Python `mediapipe` (`SelfieSegmentation`) per frame; haluskan tepi alpha mask dengan `cv2.GaussianBlur((15, 15), 0)` agar potongan rambut dan bahu tidak berkedip.
+   - **Aturan Fallback:** Jika deteksi subjek tidak stabil, pencahayaan terlalu gelap, atau tepi rambut terlihat bergerigi parah, otomatis nonaktifkan *layer* teks di belakang kepala dan pindahkan teks ke area depan bawah (*lower-third* dengan *drop-shadow* tebal `0 6px 24px rgba(0,0,0,0.85)`).
+4. **Engine Render Grafis Stabil (`30fps` Pasti):**
+   - Render seluruh kartu 3D, SVG chart, *Ken Burns*, *kinetic typography*, dan B-roll secara deterministik *frame-by-frame* menggunakan **Headless Browser (Playwright/Puppeteer) atau Remotion** pada kanvas `1920x1080` (`30fps`) sebelum digabung dengan FFmpeg. Hindari *screen recording* real-time yang memicu *frame drop*.
+5. **Loop QA Visual Wajib (`render → inspect → fix → re-render`):**
+   - Jangan pernah menyerahkan video tanpa memeriksa frame hasil render. Ekstrak minimal 4 frame kunci (hook, B-roll data + PiP, foto Ken Burns, akhir video):
+     `ffmpeg -v error -ss <detik> -i final_output.mp4 -frames:v 1 check_<n>.png`
+   - Perbaiki *framing*, kontras, *masking*, tabrakan teks, atau posisi watermark jika ditemukan cacat sebelum render ulang final.
 
-## When to Use
+## 3. Aturan Gerak, Timing & Easing Baku (Anti-Delay & Anti-Patung)
 
-- Pengguna meminta eksekusi otomatis, blueprint, atau arahan editing untuk klip podcast pendek.
-- Pengguna ingin menerapkan gaya tipografi kinetik di belakang pembicara (*depth layering*).
-- Pengguna meminta pemilihan arketipe visual untuk B-roll (kolase *motion graphic*, 3D sinematik/CSS, atau *explainer* vektor/UI modern).
-- Pengguna perlu menstandarkan ritme *cut*, transisi, pencahayaan, dan *easing* animasi sebelum produksi/ekspor.
+- **Kurva Easing Sigap (0% Linear Kaku):**
+  - CSS/Playwright: `cubic-bezier(0.22, 1, 0.36, 1)` (atau *out* ekspresif `cubic-bezier(0.16, 1, 0.3, 1)`).
+  - Remotion: `spring({ frame, fps, config: { damping: 200 } })` untuk *smooth push* tanpa memantul liar, atau `interpolate(frame, [start, end], [from, to], { easing: Easing.bezier(0.22, 1, 0.36, 1), extrapolateLeft: "clamp", extrapolateRight: "clamp" })`.
+  - Selalu aktifkan *clamp* kiri & kanan pada setiap `interpolate()` dan gunakan `output: "perceptual-scale"` bila menganimasikan `scale` di Remotion.
+- **Anti-Delay (`0.25s – 0.45s` / `8 – 14 frame`):**
+  - Seluruh animasi masuk kartu, gambar jalur grafik SVG, *counter* angka, dan *pill highlight* wajib tuntas dalam **`0.25s – 0.45s`** tepat di kata penekanan — dilarang animasi lambat 2–3 detik yang terasa *delay* tertinggal dari suara.
+- **Entrance Multi-Properti + Stagger:**
+  - Setiap elemen yang masuk wajib menganimasikan 2–3 properti sekaligus (`opacity` + `translateY` + `scale`). Dilarang *fade opacity* sendirian.
+  - Gunakan *stagger* berurutan `3–6 frame` (`0.10s – 0.20s`): kata `3f`, kartu/item daftar `4–5f`, blok besar `6f`. Jangan munculkan banyak elemen serentak.
+- **Exit Lebih Cepat dari Entrance:**
+  - Animasi keluar (*exit*) wajib tuntas dalam `~10 frame` (`0.33s`) atau `hard cut` tepat di *beat* suara.
+- **Aturan Anti-Patung (Idle Micro-Motion Wajib):**
+  - Setiap kartu, ikon, atau grafik yang sudah selesai animasi masuknya **wajib terus bergerak halus** sampai *cut* berikutnya:
+    - *Floating* vertikal sinus: `translateY(${Math.sin(t * 2.2) * 4}px)` (naik-turun `±4px`), **atau**
+    - *Slow zoom* kontinyu: `scale(1.0) → scale(1.04)` selama durasi tampil.
+- **Rumus Ken Burns Foto Asli:**
+  - Terapkan `overflow: hidden` pada bingkai kartu, lalu animasikan `<img>` di dalamnya dari:
+    `transform: scale(1.0) translate(0px, 0px)` menuju `transform: scale(1.12) translate(-16px, -10px)` sepanjang durasi kartu tampil.
 
-## Steps
+## 4. Sistem Visual & 6 Bumbu Motion Graphics Wajib
 
-### 1. Pilih Arketipe Visual Utama
+### A. Palette 60/30/10 & Tumpukan 5 Layer
+- Disiplin warna: **60% dasar gelap**, **30% permukaan kartu/UI**, **10% satu warna hero aktif** (`#FFD60A` kuning, `#FF3B30` merah, `#FF9500` oranye, atau `#22D3EE` cyan).
+- **Aturan Satu Glow:** Maksimal **1 elemen bercahaya (*glow*) kuat per frame** agar mata langsung mengunci titik fokus.
+- Tumpukan 5 layer per scene (bawah → atas):
+  1. Background grid + *radial-gradient glow*
+  2. Aset / A-roll / foto asli (*Ken Burns*)
+  3. Kartu UI, SVG chart & tipografi kinetik
+  4. *Color grade* tipis (kontras/saturasi terkontrol)
+  5. Tekstur *grain* (`grain.png` statis yang digeser per frame, bukan filter SVG berat) + *vignette* gelap halus.
 
-Tentukan satu pendekatan utama agar gaya visual konsisten sepanjang video (selaraskan dengan video referensi yang diunggah):
+### B. Background Khusus B-Roll (Dilarang Hitam Polos)
+- Setiap segmen B-roll data, grafik, atau kartu wajib memakai latar gelap `#0B0D12` berpola:
+  - **Dot Matrix / CSS Grid Halus:**
+    `background-color: #0B0D12;`
+    `background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);`
+    `background-size: 28px 28px;`
+    (Alternatif garis grid: `linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)` dengan `background-size: 48px 48px`).
+  - **Radial-Gradient Glow Tengah Layar:**
+    `radial-gradient(circle at 50% 45%, rgba(255,214,10,0.12) 0%, rgba(11,13,18,0) 62%)` (ganti nilai RGB sesuai warna hero aktif).
 
-- **Kolase Motion Graphic:** Cocok untuk argumen cepat, daftar poin, dan kontras data. Gunakan tekstur kertas (*paper grain*), *halftone*, kartu UI gelap, dan potongan foto asli/monokrom yang dianimasikan.
-- **Visual 3D Sinematik / CSS 3D:** Cocok untuk metafora tunggal, *storytelling* emosional, dan kesan premium. Gunakan objek/kartu 3D minimalis (ikon, kartu `perspective` + `rotateX/Y`, teks 3D), *depth of field* dangkal, dan bayangan realistis.
-- **Explainer Vektor & B-Roll Modern:** Cocok untuk penjelasan analogi, statistik, atau percakapan dua arah (*multi-cam*). Gunakan ilustrasi *isometric flat-vector*, transisi siang-ke-malam, dan *insert* B-roll UI/stok gelap yang bersih.
+### C. 3D Glassmorphism Card + Light Sweep
+- Terapkan pada kartu poin kunci, checklist, tabel perbandingan, dan sorotan angka:
+  - `transform: perspective(1000px) rotateY(-8deg) rotateX(4deg);`
+  - `background: rgba(17, 20, 28, 0.72);`
+  - `backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);`
+  - `border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px;`
+  - `box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);`
+- **Efek Light Sweep Saat Masuk:** Pasang *overlay* diagonal (`position: absolute; inset: 0; pointer-events: none; overflow: hidden;`) berisi kilatan `linear-gradient(115deg, transparent 20%, rgba(255,255,255,0.22) 50%, transparent 80%)` yang meluncur dari `translateX(-120%)` ke `translateX(140%)` dalam `0.40s` begitu kartu mendarat.
 
-### 2. Siapkan A-Roll, Background, dan Pencahayaan
+### D. Animated SVG Chart & Beat-Synced Counter
+- **SVG Line / Bar Chart:** Animasikan garis dengan `stroke-dasharray: var(--len)` dan `stroke-dashoffset: var(--len) → 0` selama **`0.35s – 0.45s`** (`cubic-bezier(0.22, 1, 0.36, 1)`). Untuk grafik batang, animasikan `scaleY(0) → scaleY(1)` dengan `transform-origin: bottom`.
+- **Glow Tip Dot:** Tempelkan `<circle r="6" fill="var(--hero)" />` dengan `filter: drop-shadow(0 0 10px var(--hero))` tepat di koordinat ujung garis aktif (`path.getPointAtLength(progress * len)`).
+- **Beat-Synced Counter:** Animasikan nilai (`0 → target` atau `72 → 100`) memakai `font-variant-numeric: tabular-nums;` agar digit tidak bergoyang horizontal. Selesaikan hitungan tepat pada *beat* vokal penekanan (`0.35s – 0.45s`).
 
-1. Atur **framing** *medium close-up* di tengah atau sedikit ke kiri/kanan (*rule of thirds*) untuk menyisakan ruang aman bagi teks dan kartu UI. Pada wawancara dua orang, selingi *tight single shot* dengan *wide shot*.
-2. Gunakan **background studio** gelap dan rapi dengan *bokeh* lembut (rak buku, bingkai, tanaman) serta *practical light* hangat di belakang subjek.
-3. Terapkan **pencahayaan** *soft key light* frontal/45 derajat yang merata, *rim light* tipis di bahu/rambut, dan kontras menengah-tinggi agar subjek tetap terpisah tegas dari latar.
-4. Pastikan jarak aman atas (`top >= 60px`) agar teks raksasa di belakang subjek tidak kepotong tepi bingkai.
+### E. Mode Split / PiP Pembicara
+- Saat B-roll data, grafik SVG, atau kartu Glassmorphism 3D tampil, **dilarang menghilangkan pembicara total**.
+- Geser/perkecil video pembicara ke frame **Picture-in-Picture (PiP)** di sudut layar (default kanan bawah, `bottom: 56px; right: 56px; width: 280px; height: 280px;` bulat `border-radius: 50%` atau kotak `border-radius: 20px` rasio `1:1`/`4:3`).
+- Beri border menyala tipis: `border: 2px solid var(--hero); box-shadow: 0 0 24px rgba(var(--hero-rgb), 0.35), 0 16px 40px rgba(0,0,0,0.6);`
+- **Pengecualian Tunggal:** Pembicara hanya disembunyikan sementara pada segmen **Full-Screen Photo Triptych** (kolase 2–4 foto asli user layar penuh).
 
-### 3. Bangun Tipografi, Objek, Motion Graphics & Efek Visual (VFX)
+### F. Tipografi Word-by-Word, Kinetic Highlight & Panel Foto Asli
+- **Framing & Safe Zone:** A-roll *medium close-up* di tengah atau *rule of thirds* dengan jarak aman atas (`top >= 60px`) agar tipografi di belakang subjek tidak kepotong.
+- **Teks Satu Kata Demi Satu Kata (0 Frame Lead-In):** Pasangkan *sans-serif bold/condensed* (`Inter`, `Anton`, `Helvetica Neue`, bobot `700–800`, `letter-spacing: -0.03em`, `line-height: 1.05`) dengan *serif italic* tipis sebagai pendamping. Tampilkan setiap kata **tepat pada timestamp `start`** di `words.json` (dilarang munculkan 1 kalimat penuh sekaligus atau mendahului suara). Sembunyikan teks A-roll saat *full-screen photo triptych* aktif.
+- **Kinetic Highlight / Pill Slide:** Pada kata kunci utama, luncurkan kotak/*pill* warna hero di belakang teks dari kiri ke kanan (`transform: scaleX(0) → scaleX(1)`, `transform-origin: left center`, `0.25s – 0.30s`), atau pakai coret (*strikethrough*) / lingkaran SVG.
+- **Panel Foto Asli User (Triptych / Multi-Card):** Susun 2–4 foto asli user dalam panel vertikal/kartu gelap (`border-radius: 16px`, *stagger* `0.12s`) + *Ken Burns* + label `1–3 kata` tanpa menutupi fokus foto.
 
-1. Pasangkan **font sans-serif bold/condensed** raksasa (kuning `#FFD60A`, merah `#FF3B30`, oranye `#FF9500`, atau putih `#FFFFFF` — misalnya `Inter`, `Helvetica Neue`, atau `Anton`) dengan *caption* tipis atau *serif italic* sebagai pendamping. **Tampilkan teks satu kata demi satu kata (*word-by-word*)** mengikuti timestamp `words.json`, jangan munculkan 1 kalimat penuh sekaligus di awal.
-2. Beri aksen pada kata penting menggunakan kotak/*pill* warna kontras, efek coret (*strikethrough*), atau warna *tint* sementara pada latar A-roll (merah, hijau, atau monokrom).
-3. **Komponen B-Roll Kode Murni Smooth (Pilih 2–3 Sesuai Topik):**
-   - **Panel Foto Hidup (*Triptych / Multi-Card*):** 2–4 foto asli user dalam panel vertikal/kartu sudut melengkung yang masuk bergantian (`stagger: 0.12s`) + *Ken Burns* zoom/pan + label singkat.
-   - **Kartu Data Berubah Status:** 3–4 kartu grafik/ikon sejajar yang berubah warna/kondisi serempak saat kalimat klimaks diucapkan (mis. seluruh grafik berubah merah & turun bareng).
-   - **Ring Counter / Timeline UI:** Lingkaran progres angka (`72 → 100`), grafik garis (*stroke-dashoffset*), atau *timeline* tahun/tahapan.
-   - **Kartu Miring CSS 3D:** `perspective(1000px)` + `rotateX/Y` ringan untuk daftar poin, *checklist*, atau tabel perbandingan.
-4. Terapkan **parallax dan layering** pada objek (elemen depan bergerak lebih cepat dari latar dengan ukuran dan *blur* bervariasi) untuk menciptakan kedalaman.
-5. Tambahkan *finishing* secukupnya: *paper grain* pada gaya kolase (pakai tekstur `grain.png` statis yang digeser per frame, bukan filter SVG berat per frame), *chromatic aberration* tipis saat aksen *glitch*, *soft glow/bloom* pada cahaya jendela/teks, dan *vignette* gelap halus.
+## 5. Pergerakan Kamera, Transisi & Sound Design Layering
 
-### 4. Atur Pergerakan Kamera, Transisi, Anti-Delay dan Ritme
+- **Kamera A-Roll Dinamis:** Pertahankan sudut *eye-level* dengan *slow push-in* (`scale 1.0 → 1.05`) atau *punch-in* tipis (`1.0 → 1.12`) pada kata penekanan; pastikan *scale margin* aman agar tepi hitam tidak pernah muncul.
+- **Transisi Cepat & Bermotivasi:** Gunakan *motion blur zoom/whip*, *blur dissolve* singkat (`0.20s`), *slide reveal*, atau *hard cut* tepat pada *beat* vokal. Batasi *RGB glitch* atau *fade to black* hanya sebagai pemisah sub-poin besar.
+- **SFX Layering Berlapis (`-18dB` s/d `-12dB` di bawah vokal utama):**
+  - **Whoosh / Whip:** Mulai **`2–3 frame` sebelum** visual B-roll mendarat (terasa lebih sinkron daripada terlambat).
+  - **Pop / Click:** Tepat pada masuknya kartu 3D, *pill highlight*, atau pergantian panel foto.
+  - **Tick Counter (soft loop):** Mengiringi animasi angka (`0.35s – 0.45s`), berhenti tegas di frame angka terkunci.
+  - **Sub-Bass Impact:** Tepat pada frame *cut* klimaks atau kemunculan *headline* utama.
+- **Watermark Permanen:** Tempelkan `@cresthill_` (putih transparan `opacity: 0.45`, ukuran kecil bersih, *drop-shadow* tipis pada latar terang) di posisi **bawah-tengah** sepanjang durasi video.
 
-1. Pertahankan **angle kamera** *eye-level* pada A-roll dengan *slow push-in* (`scale 1.0 -> 1.05`) atau *punch-in* tipis pada kata penekanan. Pada B-roll, variasikan antara *low-angle*, *top-down/isometric*, dan *frame-within-a-frame*.
-2. Gunakan **transisi cepat dan mulus**: *motion blur zoom/whip*, *blur dissolve* singkat (`0.2s`), *scale-out*, atau *hard cut* tepat pada *beat*/penekanan kata. Pakai *RGB glitch block* atau *fade to black* hanya sebagai pemisah sub-poin.
-3. **Anti-Delay (Cepat & Sigap):** Semua animasi masuk kartu, grafik garis, *counter* angka, dan efek ketik wajib selesai cepat (**0.25–0.5 detik**) tepat pada kata penekanannya — **dilarang** animasi lambat 2–3 detik yang terasa *delay*/*ngelag* tertinggal dari suara.
-4. Jaga **pacing rapat**: munculkan perubahan visual setiap 2 sampai 4 detik (teks baru, kartu UI, pergantian warna, atau *cut* ke B-roll) dan kunci seluruh transisi ke intonasi suara pembicara.
+## 6. Normalisasi Audio Two-Pass & Ekspor Final `1920x1080`
 
-### 5. Eksekusi Render, Watermark & Audio Final
+1. **Normalisasi Loudness Platform (`-14 LUFS`, True Peak `≤ -1 dBTP`):**
+   - Ukur terlebih dulu:
+     `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:print_format=json -f null -`
+   - Terapkan hasil ukur (`measured_I`, `measured_TP`, `measured_LRA`, `measured_thresh`, `offset`) secara *linear two-pass*:
+     `ffmpeg -y -i mix.wav -af loudnorm=I=-14:TP=-1:LRA=11:measured_I=<I>:measured_TP=<TP>:measured_LRA=<LRA>:measured_thresh=<TH>:offset=<OFF>:linear=true mix_14lufs.wav`
+2. **Encoding Final (`final_output.mp4`):**
+   - `ffmpeg -y -i video_composited.mp4 -i mix_14lufs.wav -c:v libx264 -pix_fmt yuv420p -r 30 -s 1920x1080 -crf 25 -maxrate 1900k -bufsize 3800k -c:a aac -ar 48000 -b:a 128k -movflags +faststart final_output.mp4`
+   - Target ukuran ideal **~10–13 MB** agar tetap tajam di `1920x1080` dan lancar diunduh/diunggah lewat HP. Jangan membuat versi `720p` buram kecuali diminta eksplisit.
 
-1. **Sinkronisasi Per Kata (0 Frame Lead-In):** Kemunculan setiap kata wajib tepat saat `start` timestamp audio dimulai (tidak boleh mendahului suara). Matikan teks A-roll saat B-roll layar penuh tampil.
-2. **Watermark & Sound Effects:** Tempelkan watermark kecil `@cresthill_` (putih transparan `opacity: 0.45`) di bagian bawah-tengah layar sepanjang video, serta tambahkan efek suara (*whoosh*, *pop*, *sub-bass impact* ringan) pada transisi B-roll yang di-mix seimbang (`-18dB` sampai `-12dB` di bawah vokal utama).
-3. **Ekspor Final 1080p Tajam & Aman Download HP:** Render menjadi `final_output.mp4` (`1920x1080`, 30fps, H.264 `yuv420p`, AAC `48kHz`, `-crf 25 -maxrate 1900k -bufsize 3800k -movflags +faststart`, target ~10–13 MB agar tetap tajam di 1080p dan lancar diunduh di HP). Jangan membuat versi `720p` buram kecuali diminta.
+## 7. Checklist Verifikasi Mandiri (Wajib Sebelum Selesai)
 
-## Quality Self-Check (Wajib Verifikasi Sebelum Selesai)
+- [ ] File `final_output.mp4` tersedia: `1920x1080`, `30fps`, `yuv420p`, `-crf 25 -maxrate 1900k -bufsize 3800k`, `-movflags +faststart`, audio `48kHz` (`-14 LUFS`).
+- [ ] **0%** aset dari `image_gen` atau generator gambar AI; seluruh angka/uang memakai kode murni.
+- [ ] **100%** foto asli lampiran user terpakai dengan gerak *Ken Burns* aktif (nol foto diam polos).
+- [ ] Background B-roll memakai `#0B0D12` + **CSS Grid / Dot Matrix** + *radial-gradient glow* (nol latar hitam polos).
+- [ ] Fitur motion graphics aktif: **3D Glassmorphism + Light Sweep**, **SVG Chart** (`stroke-dashoffset` + *glow tip dot*), dan **Beat-Synced Counter** (`tabular-nums`).
+- [ ] Pembicara tetap tampil dalam **Split/PiP** berborder menyala selama B-roll data/grafik (hilang hanya saat *full-screen photo triptych*).
+- [ ] Seluruh elemen pasca-masuk menjalankan *idle micro-motion* (`±4px` *float* atau `1.0 → 1.04` *slow zoom*).
+- [ ] Teks tampil **satu kata demi satu kata** sinkron `words.json` (0 frame *lead-in*); *rotoscoping* `mediapipe` halus atau *fallback lower-third* aktif.
+- [ ] SFX berlapis (`whoosh`, `pop`, `tick`, `sub-bass`) di `-18dB` s/d `-12dB` di bawah vokal; watermark `@cresthill_` rapi di bawah-tengah.
+- [ ] Minimal 4 frame kunci sudah diekstrak (`check_*.png`) dan lolos inspeksi visual.
 
-Sebelum menyerahkan `final_output.mp4`, pastikan seluruh poin ini terpenuhi:
+## 8. Gotchas (Pencegahan Kesalahan Fatal)
 
-1. Resolusi tepat `1920x1080`, frame rate `30fps`, dan ukuran file wajar (~10–13 MB).
-2. Tidak ada satu pun aset hasil `image_gen`.
-3. Semua foto yang dilampirkan user sudah masuk dengan animasi *Ken Burns* (tidak ada foto diam).
-4. Teks muncul per kata sinkron dengan audio tanpa mendahului suara, serta tidak bertabrakan dengan B-roll penuh.
-5. Watermark `@cresthill_` terpasang rapi di bawah-tengah tanpa terpotong.
-
-## Gotchas
-
-- **Jangan generate gambar AI:** Sekecil apa pun aset dari `image_gen` akan memicu label AI di TikTok.
-- **Jangan pajang foto diam polos:** Foto pengguna wajib dibungkus panel/kartu beranimasi + *Ken Burns*.
-- **Jangan munculkan 1 kalimat penuh sekaligus:** Pecah jadi **satu kata demi satu kata** tepat sesuai ucapan pembicara.
-- **Jangan bikin animasi B-roll lambat/delay:** Selesaikan *counter*, grafik, dan ketikan dalam `0.25–0.5 detik`.
-- **Terlalu banyak efek bersamaan:** Mencampur *glitch*, *glow* tebal, dan kolase ramai dalam satu layar mengaburkan fokus. Pertahankan satu arketipe dominan per klip.
-- **Masking kasar:** Tepi potongan rambut/bahu yang berkedip merusak ilusi kedalaman teks di belakang subjek — gunakan *fallback lower-third* jika mask gagal.
-- **Teks terlalu lama diam:** Membiarkan layar statis lebih dari 4 detik menurunkan retensi penonton pada klip pendek. Gunakan *micro-movement* atau *punch-in* halus.
-- **Animasi linear kaku:** Gerakan tanpa *ease-out* / *spring* membuat aset terlihat murah. Selalu gunakan `cubic-bezier(0.22, 1, 0.36, 1)`.
+- **Jangan generate gambar AI:** Sekecil apa pun aset `image_gen` memicu label AI di TikTok.
+- **Jangan biarkan kartu diam mematung >1 detik:** Tanpa *idle micro-motion*, grafis terasa seperti slide statis.
+- **Jangan hilangkan wajah pembicara saat grafik muncul:** Hilangnya ekspresi pembicara menurunkan retensi — selalu pakai mode PiP kecuali *photo triptych* penuh.
+- **Jangan campur banyak warna *glow*:** Lebih dari 1 elemen *glow* kuat per frame merusak hierarki fokus.
+- **Jangan animasikan `box-shadow` atau `feTurbulence` SVG per frame:** Memperlambat render Playwright drastis; animasikan hanya `transform`, `opacity`, `stroke-dashoffset`, dan geser `grain.png` statis.
+- **Jangan animasi masuk lambat (>0.45s):** Selesaikan kartu, grafik SVG, *pill*, dan counter dalam `0.25s – 0.45s` agar sinkron dengan ritme bicara cepat.
+- **Jangan menumpuk teks A-roll di atas B-roll penuh:** Matikan teks A-roll saat *full-screen photo triptych* berlangsung.
