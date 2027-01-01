@@ -80,3 +80,22 @@ Tentukan satu pendekatan utama agar gaya visual konsisten sepanjang video (selar
 3. **Ekspor Final 1080p Tajam & Aman Download HP:** Render menjadi `final_output.mp4` (`1920x1080`, 30fps, H.264 `yuv420p`, AAC `48kHz`, `-crf 25 -maxrate 1900k -bufsize 3800k -movflags +faststart`, target ~10–13 MB agar tetap tajam di 1080p dan lancar diunduh di HP). Jangan membuat versi `720p` buram kecuali diminta.
 
 ## Quality Self-Check (Wajib Verifikasi Sebelum Selesai)
+
+Sebelum menyerahkan `final_output.mp4`, pastikan seluruh poin ini terpenuhi:
+
+1. Resolusi tepat `1920x1080`, frame rate `30fps`, dan ukuran file wajar (~10–13 MB).
+2. Tidak ada satu pun aset hasil `image_gen`.
+3. Semua foto yang dilampirkan user sudah masuk dengan animasi *Ken Burns* (tidak ada foto diam).
+4. Teks muncul per kata sinkron dengan audio tanpa mendahului suara, serta tidak bertabrakan dengan B-roll penuh.
+5. Watermark `@cresthill_` terpasang rapi di bawah-tengah tanpa terpotong.
+
+## Gotchas
+
+- **Jangan generate gambar AI:** Sekecil apa pun aset dari `image_gen` akan memicu label AI di TikTok.
+- **Jangan pajang foto diam polos:** Foto pengguna wajib dibungkus panel/kartu beranimasi + *Ken Burns*.
+- **Jangan munculkan 1 kalimat penuh sekaligus:** Pecah jadi **satu kata demi satu kata** tepat sesuai ucapan pembicara.
+- **Jangan bikin animasi B-roll lambat/delay:** Selesaikan *counter*, grafik, dan ketikan dalam `0.25–0.5 detik`.
+- **Terlalu banyak efek bersamaan:** Mencampur *glitch*, *glow* tebal, dan kolase ramai dalam satu layar mengaburkan fokus. Pertahankan satu arketipe dominan per klip.
+- **Masking kasar:** Tepi potongan rambut/bahu yang berkedip merusak ilusi kedalaman teks di belakang subjek — gunakan *fallback lower-third* jika mask gagal.
+- **Teks terlalu lama diam:** Membiarkan layar statis lebih dari 4 detik menurunkan retensi penonton pada klip pendek. Gunakan *micro-movement* atau *punch-in* halus.
+- **Animasi linear kaku:** Gerakan tanpa *ease-out* / *spring* membuat aset terlihat murah. Selalu gunakan `cubic-bezier(0.22, 1, 0.36, 1)`.
